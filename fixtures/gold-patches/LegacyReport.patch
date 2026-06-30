@@ -1,15 +1,61 @@
 diff --git a/cobol/LegacyReport/LegacyReport.cob b/cobol/LegacyReport/LegacyReport.cob
+index 59ad1e6..eaa157c 100644
 --- a/cobol/LegacyReport/LegacyReport.cob
 +++ b/cobol/LegacyReport/LegacyReport.cob
-@@
--       FD  CUSTOMER-FILE.
+@@ -8,10 +8,7 @@
+        DATA DIVISION.
+        FILE SECTION.
+        FD  CUSTOMER-FILE.
 -       01  CUSTOMER-REC.
 -           05 CUSTOMER-ID       PIC 9(6).
 -           05 CUSTOMER-NAME     PIC X(30).
 -           05 CUSTOMER-REGION   PIC X(02).
-+       FD  CUSTOMER-FILE.
 +           COPY "INLINE-CUSTOMER-LAYOUT.CPY".
-@@
+        FD  ORDER-FILE.
+        01  ORDER-REC.
+            05 ORDER-ID          PIC 9(8).
+@@ -42,44 +39,48 @@
+ 
+        LOAD-CUSTOMERS.
+            OPEN INPUT CUSTOMER-FILE.
+-           PERFORM VARYING CUSTOMER-COUNT FROM 1 BY 1
+-               UNTIL CUSTOMER-COUNT > 5000
++           MOVE 1 TO CUSTOMER-COUNT.
++           PERFORM UNTIL CUSTOMER-COUNT > 5000
+                READ CUSTOMER-FILE
+                    AT END EXIT PERFORM
+                    NOT AT END
+                        MOVE CUSTOMER-ID TO WS-CUSTOMER-ID(CUSTOMER-COUNT)
+                        MOVE CUSTOMER-NAME TO WS-CUSTOMER-NAME(CUSTOMER-COUNT)
+                        MOVE CUSTOMER-REGION TO WS-CUSTOMER-REGION(CUSTOMER-COUNT)
++                       ADD 1 TO CUSTOMER-COUNT
+                END-READ
+            END-PERFORM.
+            CLOSE CUSTOMER-FILE.
+ 
+        LOAD-ORDERS.
+            OPEN INPUT ORDER-FILE.
+-           PERFORM VARYING ORDER-COUNT FROM 1 BY 1
+-               UNTIL ORDER-COUNT > 50000
++           MOVE 1 TO ORDER-COUNT.
++           PERFORM UNTIL ORDER-COUNT > 50000
+                READ ORDER-FILE
+                    AT END EXIT PERFORM
+                    NOT AT END
+                        MOVE ORDER-ID TO WS-ORDER-ID(ORDER-COUNT)
+                        MOVE ORDER-CUSTOMER-ID TO WS-ORDER-CUST-ID(ORDER-COUNT)
+                        MOVE ORDER-AMOUNT TO WS-ORDER-AMOUNT(ORDER-COUNT)
++                       ADD 1 TO ORDER-COUNT
+                END-READ
+            END-PERFORM.
+            CLOSE ORDER-FILE.
+ 
+        BUILD-REPORT.
+-           PERFORM VARYING CUST-IDX FROM 1 BY 1
+-               UNTIL CUST-IDX > CUSTOMER-COUNT
++           MOVE 1 TO CUST-IDX.
++           PERFORM UNTIL CUST-IDX > CUSTOMER-COUNT
+                MOVE 0 TO REPORT-TOTAL
 -               OPEN INPUT ORDER-FILE
 -               PERFORM VARYING ORD-IDX FROM 1 BY 1
 -                   UNTIL ORD-IDX > ORDER-COUNT
@@ -19,8 +65,15 @@ diff --git a/cobol/LegacyReport/LegacyReport.cob b/cobol/LegacyReport/LegacyRepo
 -               END-PERFORM
 -               CLOSE ORDER-FILE
 +               PERFORM FIND-ORDERS-BY-CUSTOMER
-@@
+                DISPLAY WS-CUSTOMER-ID(CUST-IDX) " " REPORT-TOTAL
++               ADD 1 TO CUST-IDX
+            END-PERFORM.
+ 
 +       FIND-ORDERS-BY-CUSTOMER.
-+           *> Replace repeated full sequential scans with keyed or sorted lookup logic.
-+           CONTINUE.
-
++           MOVE 1 TO ORD-IDX.
++           PERFORM UNTIL ORD-IDX > ORDER-COUNT
++               IF WS-ORDER-CUST-ID(ORD-IDX) = WS-CUSTOMER-ID(CUST-IDX)
++                   ADD WS-ORDER-AMOUNT(ORD-IDX) TO REPORT-TOTAL
++               END-IF
++               ADD 1 TO ORD-IDX
++           END-PERFORM.

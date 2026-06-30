@@ -52,6 +52,13 @@ Or run the whole fallback demo:
 .\demo\run-inventory-gold-demo.ps1
 ```
 
+Run every module through the fallback flow and generate a meeting-ready table:
+
+```powershell
+.\demo\run-all-gold-demo.ps1
+.\demo\results-summary.ps1
+```
+
 For the live Claude Code demo, replace `02-apply-gold.ps1` with the looping harness and keep the gold patch as the reset/fallback path.
 
 ## Harness Contract

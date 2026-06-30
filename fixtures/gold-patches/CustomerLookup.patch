@@ -1,32 +1,55 @@
 diff --git a/typescript/CustomerLookup/src/search.ts b/typescript/CustomerLookup/src/search.ts
+index 7187a93..372e375 100644
 --- a/typescript/CustomerLookup/src/search.ts
 +++ b/typescript/CustomerLookup/src/search.ts
-@@
+@@ -32,27 +32,32 @@ export function createCustomerService(count: number): CustomerService {
+ }
+ 
  export class CustomerSearchBox {
 +  private customers: Customer[] | null = null;
-+  private readonly cache = new Map<string, Customer[]>();
++  private readonly resultsByTerm = new Map<string, Customer[]>();
++
    constructor(private readonly service: CustomerService) {}
  
    onChange(term: string, render: (customers: Customer[]) => void): void {
--    this.service.fetchAll(customers => {
++    const normalized = term.trim().toLowerCase();
++    const search = (customers: Customer[]) => {
++      if (!this.resultsByTerm.has(normalized)) {
++        const matches = customers
++          .filter(customer => `${customer.name} ${customer.email} ${customer.territory}`.toLowerCase().includes(normalized))
++          .slice(0, 25);
++        this.resultsByTerm.set(normalized, matches);
++      }
++
++      render(this.resultsByTerm.get(normalized) ?? []);
++    };
++
++    if (this.customers) {
++      search(this.customers);
++      return;
++    }
++
+     this.service.fetchAll(customers => {
 -      const normalized = term.trim().toLowerCase();
 -      const matches: Customer[] = [];
--      ...
--    });
-+    const normalized = term.trim().toLowerCase();
-+    const run = (customers: Customer[]) => {
-+      if (!this.cache.has(normalized)) {
-+        this.cache.set(normalized, customers.filter(customer =>
-+          `${customer.name} ${customer.email} ${customer.territory}`.toLowerCase().includes(normalized)
-+        ).slice(0, 25));
-+      }
-+      render(this.cache.get(normalized)!);
-+    };
-+    if (this.customers) return run(this.customers);
-+    this.service.fetchAll(customers => {
+-
+-      customers.forEach(customer => {
+-        const inspect = (candidate: Customer, done: (matched: boolean) => void) => {
+-          const haystack = `${candidate.name} ${candidate.email} ${candidate.territory}`.toLowerCase();
+-          done(haystack.includes(normalized));
+-        };
+-
+-        inspect(customer, matched => {
+-          if (matched) {
+-            matches.push(customer);
+-          }
+-        });
+-      });
+-
+-      render(matches.slice(0, 25));
 +      this.customers = customers;
-+      run(customers);
-+    });
++      search(customers);
+     });
    }
  }
 

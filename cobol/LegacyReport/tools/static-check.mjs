@@ -40,7 +40,7 @@ process.exit(ok ? 0 : 1);
 
 function analyze(text) {
   const upper = text.toUpperCase();
-  const buildReport = upper.split("BUILD-REPORT.")[1] ?? "";
+  const buildReport = paragraph(upper, "BUILD-REPORT.");
   return {
     sequentialScans: count(upper, "PERFORM VARYING") + count(upper, "UNTIL ORD-IDX > ORDER-COUNT"),
     redundantFileOps: count(buildReport, "OPEN INPUT ORDER-FILE") + count(buildReport, "CLOSE ORDER-FILE"),
@@ -52,3 +52,13 @@ function count(text, token) {
   return text.split(token).length - 1;
 }
 
+function paragraph(text, label) {
+  const labelIndex = text.indexOf(`\n       ${label}`);
+  if (labelIndex < 0) {
+    return "";
+  }
+
+  const rest = text.slice(labelIndex + label.length + 8);
+  const nextLabel = rest.search(/\n       [A-Z0-9-]+\./);
+  return nextLabel < 0 ? rest : rest.slice(0, nextLabel);
+}

@@ -13,3 +13,15 @@ The active repo starts in the slow "before" state. Use these scripts to show the
 
 For the live demo, swap `02-apply-gold.ps1` with your Claude Code looping harness. Keep it around as the emergency eject handle.
 
+Run the same fallback flow for any module:
+
+```powershell
+.\demo\run-module-gold-demo.ps1 -Module OrderProcessor
+.\demo\run-all-gold-demo.ps1
+```
+
+Generate a Markdown summary table:
+
+```powershell
+.\demo\results-summary.ps1
+```

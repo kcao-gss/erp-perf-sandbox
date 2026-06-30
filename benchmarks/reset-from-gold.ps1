@@ -3,7 +3,9 @@ param(
     [ValidateSet("OrderProcessor", "InventoryReport", "CustomerLookup", "LegacyReport")]
     [string]$Module,
 
-    [switch]$Reverse
+    [switch]$Reverse,
+
+    [switch]$Quiet
 )
 
 $ErrorActionPreference = "Stop"
@@ -20,11 +22,15 @@ if ($Reverse) {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     git -C $root apply -R $patch
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    Write-Host "Reversed $Module gold patch."
+    if (-not $Quiet) {
+        Write-Host "Reversed $Module gold patch."
+    }
 } else {
     git -C $root apply --check $patch
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     git -C $root apply $patch
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    Write-Host "Applied $Module gold patch."
+    if (-not $Quiet) {
+        Write-Host "Applied $Module gold patch."
+    }
 }

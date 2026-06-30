@@ -33,6 +33,27 @@ Run acceptance gates:
 
 The initial repo is expected to fail several `verify` checks. That is the point: the looping harness should edit the active source until the verification gates pass.
 
+## InventoryReport Demo Slice
+
+`InventoryReport` is the most polished first vertical slice. It shows a classic ERP report moving from application-side filtering and N+1 supplier lookups to a keyed/report-specific data path.
+
+Use the safety-net gold-patch flow:
+
+```powershell
+.\demo\01-show-before.ps1
+.\demo\02-apply-gold.ps1
+.\demo\03-show-after.ps1
+.\demo\04-reset.ps1
+```
+
+Or run the whole fallback demo:
+
+```powershell
+.\demo\run-inventory-gold-demo.ps1
+```
+
+For the live Claude Code demo, replace `02-apply-gold.ps1` with the looping harness and keep the gold patch as the reset/fallback path.
+
 ## Harness Contract
 
 Each module emits JSON lines shaped like:
@@ -77,4 +98,3 @@ The harness should use cobol-forge MCP tools:
 - `get_job` or `get_batch` if a compile call times out
 
 COBOL runtime execution is intentionally out of scope for v1 because compile access comes through cobol-forge, not a licensed local/runtime executor.
-

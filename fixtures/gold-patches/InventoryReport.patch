@@ -1,16 +1,36 @@
 diff --git a/dotnet/InventoryReport/Program.cs b/dotnet/InventoryReport/Program.cs
+index 41a68f7..fdf5570 100644
 --- a/dotnet/InventoryReport/Program.cs
 +++ b/dotnet/InventoryReport/Program.cs
-@@
+@@ -53,20 +53,11 @@ public sealed class InventoryReportGenerator(InventoryDatabase db)
+     {
+         var rows = new List<InventoryReportRow>();
+ 
 -        var allItems = db.SelectAllInventoryItems();
 -        foreach (var item in allItems)
 +        var matchingItems = db.SelectInventoryItemsForReport(warehouse, reorderThreshold);
 +        var suppliers = db.GetSuppliersById(matchingItems.Select(i => i.SupplierId));
 +        foreach (var item in matchingItems)
-@@
+         {
+-            if (item.Warehouse != warehouse)
+-            {
+-                continue;
+-            }
+-
+-            if (item.QuantityOnHand > reorderThreshold)
+-            {
+-                continue;
+-            }
+-
 -            var supplier = db.GetSupplierById(item.SupplierId);
 +            var supplier = suppliers[item.SupplierId];
-@@
+             rows.Add(new InventoryReportRow(
+                 item.Sku,
+                 item.Description,
+@@ -117,6 +108,19 @@ public sealed class InventoryDatabase
+         return _items.ToList();
+     }
+ 
 +    public List<InventoryItem> SelectInventoryItemsForReport(string warehouse, int reorderThreshold)
 +    {
 +        QueryCount++;
@@ -23,4 +43,7 @@ diff --git a/dotnet/InventoryReport/Program.cs b/dotnet/InventoryReport/Program.
 +        var ids = supplierIds.ToHashSet();
 +        return _suppliers.Where(s => ids.Contains(s.Id)).ToDictionary(s => s.Id);
 +    }
-
++
+     public Supplier GetSupplierById(int supplierId)
+     {
+         QueryCount++;

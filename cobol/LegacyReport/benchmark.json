@@ -1,0 +1,20 @@
+{
+  "module": "LegacyReport",
+  "language": "cobol",
+  "testCommand": "node cobol/LegacyReport/tools/static-check.mjs test",
+  "benchCommand": "node cobol/LegacyReport/tools/static-check.mjs bench",
+  "verifyCommand": "node cobol/LegacyReport/tools/static-check.mjs verify",
+  "targetMs": null,
+  "goldPatch": "../../fixtures/gold-patches/LegacyReport.patch",
+  "cobolForge": {
+    "productionMcpUrl": "https://cobol-forge.globalshopsolutions.dev/mcp",
+    "localMcpUrl": "http://localhost:5080/mcp",
+    "oauthClientId": "mcp-client",
+    "tools": ["vm_health", "compile", "compile_folder", "get_job", "get_batch"]
+  },
+  "runtimeAdapter": {
+    "enabled": false,
+    "notes": "Reserved for a future VM/runtime executor. Not required for v1."
+  }
+}
+

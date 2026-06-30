@@ -1,0 +1,10 @@
+{
+  "module": "OrderProcessor",
+  "language": "csharp",
+  "testCommand": "dotnet run --project dotnet/OrderProcessor/OrderProcessor.csproj -- test",
+  "benchCommand": "dotnet run --project dotnet/OrderProcessor/OrderProcessor.csproj -- bench",
+  "verifyCommand": "dotnet run --project dotnet/OrderProcessor/OrderProcessor.csproj -- verify",
+  "targetMs": 130,
+  "goldPatch": "../../fixtures/gold-patches/OrderProcessor.patch"
+}
+

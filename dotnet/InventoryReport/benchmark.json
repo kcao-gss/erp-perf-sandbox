@@ -1,0 +1,10 @@
+{
+  "module": "InventoryReport",
+  "language": "csharp",
+  "testCommand": "dotnet run --project dotnet/InventoryReport/InventoryReport.csproj -- test",
+  "benchCommand": "dotnet run --project dotnet/InventoryReport/InventoryReport.csproj -- bench",
+  "verifyCommand": "dotnet run --project dotnet/InventoryReport/InventoryReport.csproj -- verify",
+  "targetMs": 80,
+  "goldPatch": "../../fixtures/gold-patches/InventoryReport.patch"
+}
+

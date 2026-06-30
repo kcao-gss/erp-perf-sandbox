@@ -1,0 +1,26 @@
+diff --git a/cobol/LegacyReport/LegacyReport.cob b/cobol/LegacyReport/LegacyReport.cob
+--- a/cobol/LegacyReport/LegacyReport.cob
++++ b/cobol/LegacyReport/LegacyReport.cob
+@@
+-       FD  CUSTOMER-FILE.
+-       01  CUSTOMER-REC.
+-           05 CUSTOMER-ID       PIC 9(6).
+-           05 CUSTOMER-NAME     PIC X(30).
+-           05 CUSTOMER-REGION   PIC X(02).
++       FD  CUSTOMER-FILE.
++           COPY "INLINE-CUSTOMER-LAYOUT.CPY".
+@@
+-               OPEN INPUT ORDER-FILE
+-               PERFORM VARYING ORD-IDX FROM 1 BY 1
+-                   UNTIL ORD-IDX > ORDER-COUNT
+-                   IF WS-ORDER-CUST-ID(ORD-IDX) = WS-CUSTOMER-ID(CUST-IDX)
+-                       ADD WS-ORDER-AMOUNT(ORD-IDX) TO REPORT-TOTAL
+-                   END-IF
+-               END-PERFORM
+-               CLOSE ORDER-FILE
++               PERFORM FIND-ORDERS-BY-CUSTOMER
+@@
++       FIND-ORDERS-BY-CUSTOMER.
++           *> Replace repeated full sequential scans with keyed or sorted lookup logic.
++           CONTINUE.
+

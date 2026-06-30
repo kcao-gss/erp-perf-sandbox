@@ -1,0 +1,10 @@
+{
+  "module": "CustomerLookup",
+  "language": "typescript",
+  "testCommand": "cd typescript/CustomerLookup && npm run test",
+  "benchCommand": "cd typescript/CustomerLookup && npm run bench",
+  "verifyCommand": "cd typescript/CustomerLookup && npm run verify",
+  "targetMs": 80,
+  "goldPatch": "../../fixtures/gold-patches/CustomerLookup.patch"
+}
+

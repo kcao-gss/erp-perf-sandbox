@@ -1,0 +1,85 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LEGACY-REPORT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CUSTOMER-FILE ASSIGN TO "CUSTOMER.DAT".
+           SELECT ORDER-FILE    ASSIGN TO "ORDER.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CUSTOMER-FILE.
+       01  CUSTOMER-REC.
+           05 CUSTOMER-ID       PIC 9(6).
+           05 CUSTOMER-NAME     PIC X(30).
+           05 CUSTOMER-REGION   PIC X(02).
+       FD  ORDER-FILE.
+       01  ORDER-REC.
+           05 ORDER-ID          PIC 9(8).
+           05 ORDER-CUSTOMER-ID PIC 9(6).
+           05 ORDER-AMOUNT      PIC 9(7)V99.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-TABLE.
+           05 CUSTOMER-ENTRY OCCURS 5000 TIMES.
+              10 WS-CUSTOMER-ID     PIC 9(6).
+              10 WS-CUSTOMER-NAME   PIC X(30).
+              10 WS-CUSTOMER-REGION PIC X(02).
+       01  ORDER-TABLE.
+           05 ORDER-ENTRY OCCURS 50000 TIMES.
+              10 WS-ORDER-ID        PIC 9(8).
+              10 WS-ORDER-CUST-ID   PIC 9(6).
+              10 WS-ORDER-AMOUNT    PIC 9(7)V99.
+       01  CUSTOMER-COUNT       PIC 9(6) VALUE 0.
+       01  ORDER-COUNT          PIC 9(6) VALUE 0.
+       01  CUST-IDX             PIC 9(6) VALUE 0.
+       01  ORD-IDX              PIC 9(6) VALUE 0.
+       01  REPORT-TOTAL         PIC 9(9)V99 VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           PERFORM LOAD-CUSTOMERS.
+           PERFORM LOAD-ORDERS.
+           PERFORM BUILD-REPORT.
+           STOP RUN.
+
+       LOAD-CUSTOMERS.
+           OPEN INPUT CUSTOMER-FILE.
+           PERFORM VARYING CUSTOMER-COUNT FROM 1 BY 1
+               UNTIL CUSTOMER-COUNT > 5000
+               READ CUSTOMER-FILE
+                   AT END EXIT PERFORM
+                   NOT AT END
+                       MOVE CUSTOMER-ID TO WS-CUSTOMER-ID(CUSTOMER-COUNT)
+                       MOVE CUSTOMER-NAME TO WS-CUSTOMER-NAME(CUSTOMER-COUNT)
+                       MOVE CUSTOMER-REGION TO WS-CUSTOMER-REGION(CUSTOMER-COUNT)
+               END-READ
+           END-PERFORM.
+           CLOSE CUSTOMER-FILE.
+
+       LOAD-ORDERS.
+           OPEN INPUT ORDER-FILE.
+           PERFORM VARYING ORDER-COUNT FROM 1 BY 1
+               UNTIL ORDER-COUNT > 50000
+               READ ORDER-FILE
+                   AT END EXIT PERFORM
+                   NOT AT END
+                       MOVE ORDER-ID TO WS-ORDER-ID(ORDER-COUNT)
+                       MOVE ORDER-CUSTOMER-ID TO WS-ORDER-CUST-ID(ORDER-COUNT)
+                       MOVE ORDER-AMOUNT TO WS-ORDER-AMOUNT(ORDER-COUNT)
+               END-READ
+           END-PERFORM.
+           CLOSE ORDER-FILE.
+
+       BUILD-REPORT.
+           PERFORM VARYING CUST-IDX FROM 1 BY 1
+               UNTIL CUST-IDX > CUSTOMER-COUNT
+               MOVE 0 TO REPORT-TOTAL
+               OPEN INPUT ORDER-FILE
+               PERFORM VARYING ORD-IDX FROM 1 BY 1
+                   UNTIL ORD-IDX > ORDER-COUNT
+                   IF WS-ORDER-CUST-ID(ORD-IDX) = WS-CUSTOMER-ID(CUST-IDX)
+                       ADD WS-ORDER-AMOUNT(ORD-IDX) TO REPORT-TOTAL
+                   END-IF
+               END-PERFORM
+               CLOSE ORDER-FILE
+               DISPLAY WS-CUSTOMER-ID(CUST-IDX) " " REPORT-TOTAL
+           END-PERFORM.
+

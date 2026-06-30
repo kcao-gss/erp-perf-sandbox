@@ -1,0 +1,31 @@
+diff --git a/dotnet/OrderProcessor/Program.cs b/dotnet/OrderProcessor/Program.cs
+--- a/dotnet/OrderProcessor/Program.cs
++++ b/dotnet/OrderProcessor/Program.cs
+@@
+-        foreach (var customer in customers)
+-        {
+-            decimal total = 0;
+-            foreach (var order in orders)
+-            {
+-                if (order.CustomerId == customer.Id)
+-                {
+-                    total += order.Total;
+-                    using var httpClient = new HttpClient();
+-                    var taxRate = FetchTaxRateSynchronously(httpClient, customer.Region);
+-                    total += order.Total * taxRate;
+-                }
+-            }
+-            summaries.Add(new CustomerSummary(customer.Id, customer.Name, total));
+-        }
++        var ordersByCustomer = orders.GroupBy(o => o.CustomerId).ToDictionary(g => g.Key, g => g.ToList());
++        var taxRates = customers.Select(c => c.Region).Distinct().ToDictionary(r => r, FetchTaxRate);
++        foreach (var customer in customers)
++        {
++            ordersByCustomer.TryGetValue(customer.Id, out var customerOrders);
++            var total = (customerOrders ?? []).Sum(o => o.Total + (o.Total * taxRates[customer.Region]));
++            summaries.Add(new CustomerSummary(customer.Id, customer.Name, total));
++        }
+@@
+-    private static decimal FetchTaxRateSynchronously(HttpClient client, string region)
++    private static decimal FetchTaxRate(string region)
+

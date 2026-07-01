@@ -61,6 +61,33 @@ Run every module through the fallback flow and generate a meeting-ready table:
 
 For the live Claude Code demo, replace `02-apply-gold.ps1` with the looping harness and keep the gold patch as the reset/fallback path.
 
+## Branch-Based Demo
+
+Use branches when you want the clearest before/after comparison:
+
+- `main` - docs, harness scripts, presenter flow, and gold patch fixtures
+- `demo/before` - intentionally inefficient active source
+- `demo/after` - optimized active source created from the gold patches
+
+Run the branch comparison:
+
+```powershell
+git switch demo/before
+.\benchmarks\run-all.ps1 -Mode verify
+
+git switch demo/after
+.\benchmarks\run-all.ps1 -Mode verify
+```
+
+Show source diffs:
+
+```powershell
+git diff demo/before..demo/after -- dotnet/InventoryReport
+git diff demo/before..demo/after -- dotnet/OrderProcessor
+git diff demo/before..demo/after -- typescript/CustomerLookup
+git diff demo/before..demo/after -- cobol/LegacyReport
+```
+
 ## Harness Contract
 
 Each module emits JSON lines shaped like:

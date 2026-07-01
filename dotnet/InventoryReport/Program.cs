@@ -53,20 +53,11 @@ public sealed class InventoryReportGenerator(InventoryDatabase db)
     {
         var rows = new List<InventoryReportRow>();
 
-        var allItems = db.SelectAllInventoryItems();
-        foreach (var item in allItems)
+        var matchingItems = db.SelectInventoryItemsForReport(warehouse, reorderThreshold);
+        var suppliers = db.GetSuppliersById(matchingItems.Select(i => i.SupplierId));
+        foreach (var item in matchingItems)
         {
-            if (item.Warehouse != warehouse)
-            {
-                continue;
-            }
-
-            if (item.QuantityOnHand > reorderThreshold)
-            {
-                continue;
-            }
-
-            var supplier = db.GetSupplierById(item.SupplierId);
+            var supplier = suppliers[item.SupplierId];
             rows.Add(new InventoryReportRow(
                 item.Sku,
                 item.Description,
@@ -115,6 +106,19 @@ public sealed class InventoryDatabase
         QueryCount++;
         Thread.SpinWait(2_000_000);
         return _items.ToList();
+    }
+
+    public List<InventoryItem> SelectInventoryItemsForReport(string warehouse, int reorderThreshold)
+    {
+        QueryCount++;
+        return _items.Where(i => i.Warehouse == warehouse && i.QuantityOnHand <= reorderThreshold).ToList();
+    }
+
+    public Dictionary<int, Supplier> GetSuppliersById(IEnumerable<int> supplierIds)
+    {
+        QueryCount++;
+        var ids = supplierIds.ToHashSet();
+        return _suppliers.Where(s => ids.Contains(s.Id)).ToDictionary(s => s.Id);
     }
 
     public Supplier GetSupplierById(int supplierId)

@@ -65,19 +65,24 @@ public sealed class OrderProcessor
     public List<CustomerSummary> BuildSummaries(IReadOnlyList<Customer> customers, IReadOnlyList<Order> orders)
     {
         var summaries = new List<CustomerSummary>();
+        var ordersByCustomer = orders
+            .GroupBy(order => order.CustomerId)
+            .ToDictionary(group => group.Key, group => group.ToList());
+        var taxRatesByRegion = customers
+            .Select(customer => customer.Region)
+            .Distinct()
+            .ToDictionary(region => region, FetchTaxRate);
 
         foreach (var customer in customers)
         {
             decimal total = 0;
 
-            foreach (var order in orders)
+            if (ordersByCustomer.TryGetValue(customer.Id, out var customerOrders))
             {
-                if (order.CustomerId == customer.Id)
+                var taxRate = taxRatesByRegion[customer.Region];
+                foreach (var order in customerOrders)
                 {
                     total += order.Total;
-
-                    using var httpClient = new HttpClient();
-                    var taxRate = FetchTaxRateSynchronously(httpClient, customer.Region);
                     total += order.Total * taxRate;
                 }
             }
@@ -88,11 +93,9 @@ public sealed class OrderProcessor
         return summaries;
     }
 
-    private static decimal FetchTaxRateSynchronously(HttpClient client, string region)
+    private static decimal FetchTaxRate(string region)
     {
-        Thread.SpinWait(3_000);
-        var task = Task.FromResult(region == "TX" ? 0.0825m : 0.06m);
-        return task.Result;
+        return region == "TX" ? 0.0825m : 0.06m;
     }
 }
 

@@ -32,27 +32,32 @@ export function createCustomerService(count: number): CustomerService {
 }
 
 export class CustomerSearchBox {
+  private customers: Customer[] | null = null;
+  private readonly resultsByTerm = new Map<string, Customer[]>();
+
   constructor(private readonly service: CustomerService) {}
 
   onChange(term: string, render: (customers: Customer[]) => void): void {
+    const normalized = term.trim().toLowerCase();
+    const search = (customers: Customer[]) => {
+      if (!this.resultsByTerm.has(normalized)) {
+        const matches = customers
+          .filter(customer => `${customer.name} ${customer.email} ${customer.territory}`.toLowerCase().includes(normalized))
+          .slice(0, 25);
+        this.resultsByTerm.set(normalized, matches);
+      }
+
+      render(this.resultsByTerm.get(normalized) ?? []);
+    };
+
+    if (this.customers) {
+      search(this.customers);
+      return;
+    }
+
     this.service.fetchAll(customers => {
-      const normalized = term.trim().toLowerCase();
-      const matches: Customer[] = [];
-
-      customers.forEach(customer => {
-        const inspect = (candidate: Customer, done: (matched: boolean) => void) => {
-          const haystack = `${candidate.name} ${candidate.email} ${candidate.territory}`.toLowerCase();
-          done(haystack.includes(normalized));
-        };
-
-        inspect(customer, matched => {
-          if (matched) {
-            matches.push(customer);
-          }
-        });
-      });
-
-      render(matches.slice(0, 25));
+      this.customers = customers;
+      search(customers);
     });
   }
 }
